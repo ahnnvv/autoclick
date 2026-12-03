@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AutoClick · kiểm thử engine</title>
+<style>
+  body { font:14px/1.5 -apple-system,Arial,sans-serif; margin:0; padding:10px; }
+  .fx { border:1px dashed #bbb; margin:8px 0; padding:8px; }
+  .ant-radio-wrapper { display:inline-flex; gap:8px; align-items:center; margin-right:16px; }
+  .ant-radio { position:relative; width:16px; height:16px; }
+  .ant-radio-input { position:absolute; inset:0; margin:0; opacity:0; }
+  .ant-radio-inner { display:block; width:16px; height:16px; border:1px solid #d9d9d9; border-radius:50%; }
+  .ar { display:flex; gap:8px; align-items:center; cursor:pointer; }
+  .ring, .circle { width:18px; height:18px; border-radius:50%; border:2px solid #999; display:inline-block; }
+  .o3 { display:flex; gap:8px; align-items:center; cursor:pointer; padding:2px 0; }
+  .bubble { width:26px; height:26px; border-radius:50%; border:1px solid #999; display:inline-grid; place-items:center; }
+  .avatar { width:30px; height:30px; border-radius:50%; background:#ccc; display:inline-block; }
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .far { margin-top:2200px; }
+  .material-icons { font-size:12px; color:#888; margin-left:4px; }
+</style>
+</head>
+<body>
+
+<section class="fx" id="f-antd">
+  <div class="q">Biển nào cấm rẽ trái?</div>
+  <div class="ant-radio-group">
+    <label class="ant-radio-wrapper"><span class="ant-radio"><input type="radio" class="ant-radio-input"><span class="ant-radio-inner"></span></span><span>1-Biển 1.</span></label>
+    <label class="ant-radio-wrapper"><span class="ant-radio"><input type="radio" class="ant-radio-input"><span class="ant-radio-inner"></span></span><span>2-Biển 2.</span></label>
+    <label class="ant-radio-wrapper"><span class="ant-radio"><input type="radio" class="ant-radio-input"><span class="ant-radio-inner"></span></span><span>3-Cả hai biển.</span></label>
+  </div>
+</section>
+
+<section class="fx" id="f-multi">
+  <div>Câu A</div>
+  <div><label><input type="radio" name="qa"> A1</label> <label><input type="radio" name="qa"> A2</label> <label><input type="radio" name="qa"> A3</label></div>
+  <div>Câu B</div>
+  <div><label><input type="radio" name="qb"> B1</label> <label><input type="radio" name="qb"> B2</label></div>
+  <div>Câu C (không có label, chữ nằm cạnh)</div>
+  <div class="rows">
+    <div class="row"><span><input type="radio" name="qc"></span> <span>C1</span></div>
+    <div class="row"><span><input type="radio" name="qc"></span> <span>C2</span></div>
+  </div>
+</section>
+
+<section class="fx" id="f-aria">
+  <div role="radiogroup">
+    <div class="ar" role="radio" aria-checked="false"><span class="ring"></span>1-Đúng</div>
+    <div class="ar" role="radio" aria-checked="false"><span class="ring"></span>2-Sai</div>
+  </div>
+</section>
+
+<section class="fx" id="f-round">
+  <div class="palette"><span class="bubble">1</span><span class="bubble">2</span><span class="bubble">3</span></div>
+  <div><span class="avatar"></span> Nguyễn Văn A</div>
+  <div class="opts3">
+    <div class="o3"><span class="circle"></span><span>1-Giảm tốc độ.</span></div>
+    <div class="o3"><span class="circle"></span><span>2-Dừng lại.</span></div>
+    <div class="o3"><span class="circle"></span><span>3-Đi tiếp bình thường.</span></div>
+  </div>
+</section>
+
+<section class="fx" id="f-btn">
+  <a href="#" class="later">Tiếp tục sau</a>
+  <button style="display:none" class="decoy-hidden">Tiếp</button>
+  <span class="sr-only">Tiếp</span>
+  <p>Chọn đáp án rồi bấm Tiếp để sang câu sau.</p>
+  <div class="far"><button class="real"></button></div>
+</section>
+
+<section class="fx" id="f-icon">
+  <form id="frm"><input type="submit" value="Nộp bài"></form>
+  <button aria-label="Câu sau" class="icon-next">›</button>
+  <button class="mat">Tiếp<i class="material-icons">arrow_forward</i></button>
+  <div class="div-btn" style="cursor:pointer"><span>Xem đáp án</span></div>
+</section>
+
+<section class="fx" id="f-late"><button class="save" disabled>Lưu</button></section>
+
+<section class="fx" id="f-shadow"><x-card></x-card></section>
+
+<section class="fx" id="f-frame">
+  <iframe id="ifr" style="width:420px;height:160px;border:4px solid #ccc" srcdoc='<!doctype html><meta charset="utf-8"><body style="margin:8px;font:14px Arial"><label><input type="radio" name="z"> Z1</label><label><input type="radio" name="z"> Z2</label><br><button id="b" onclick="window.n=(window.n||0)+1">Tiếp</button></body>'></iframe>
+</section>
+
+<!-- giống trang Ôn luyện của LMS: "Tiếp theo" (viền xanh, sang mục khác) đứng TRƯỚC "Tiếp" (nền xanh) trong DOM -->
+<section class="fx" id="f-lms">
+  <div class="footer"><a href="#" class="prev-sec">← Mục trước</a> <span>Kiểm tra</span> <a href="#" class="next-sec" style="border:1px solid #1677ff;padding:2px 6px"><span>Tiếp theo</span> <i>→</i></a></div>
+  <button class="ant-btn ant-btn-primary end">Kết thúc luyện thi</button>
+  <div class="q">Biển nào báo hiệu cấm xe mô tô đi vào?</div>
+  <div class="ant-radio-group">
+    <label class="ant-radio-wrapper"><span class="ant-radio"><input type="radio" class="ant-radio-input"><span class="ant-radio-inner"></span></span><span>1-Biển 1.</span></label>
+    <label class="ant-radio-wrapper"><span class="ant-radio"><input type="radio" class="ant-radio-input"><span class="ant-radio-inner"></span></span><span>2-Biển 2.</span></label>
+    <label class="ant-radio-wrapper"><span class="ant-radio"><input type="radio" class="ant-radio-input"><span class="ant-radio-inner"></span></span><span>3-Biển 3.</span></label>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-top:20px"><button class="ant-btn" disabled>Trước</button><button class="ant-btn ant-btn-primary lms-next" style="background:#1677ff;color:#fff">Tiếp</button></div>
+</section>
+
+<section class="fx" id="f-sig"><p class="count">Còn 19:59</p><p class="txt">Câu hỏi số 1</p><p class="hidden-t" style="display:none">Bí mật</p></section>
+
+<script src="../extension/engine.js"></script>
+<script>
+const E = window.__autoclick.engine;
+const results = [];
+const ok = (name, cond, detail = '') => results.push({ name, ok: !!cond, detail: String(detail) });
+const only = (id) => document.querySelectorAll('.fx').forEach((s) => { s.style.display = id === '*' || s.id === id ? '' : 'none'; });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const $ = (s, r = document) => r.querySelector(s);
+
+// giả lập Ant Design: đổi class khi chọn
+document.querySelectorAll('#f-antd .ant-radio-input').forEach((inp, i, all) => inp.addEventListener('change', () => {
+  all.forEach((o, j) => { o.checked = j === i; o.closest('label').classList.toggle('ant-radio-wrapper-checked', j === i); });
+}));
+document.querySelectorAll('#f-aria [role=radio]').forEach((el, i, all) => el.addEventListener('click', () => all.forEach((o, j) => o.setAttribute('aria-checked', String(j === i)))));
+document.querySelectorAll('#f-round .o3').forEach((el, i, all) => el.addEventListener('click', () => all.forEach((o, j) => o.classList.toggle('selected', j === i))));
+window.clicks = {};
+const count = (k) => () => { window.clicks[k] = (window.clicks[k] || 0) + 1; };
+$('.later').addEventListener('click', (e) => { e.preventDefault(); count('later')(); });
+$('.decoy-hidden').addEventListener('click', count('decoy'));
+$('.real').textContent = 'Tiếp'.normalize('NFD');           // chữ ở dạng tổ hợp (NFD)
+$('.real').addEventListener('click', count('real'));
+$('#frm').addEventListener('submit', (e) => { e.preventDefault(); count('submit')(); });
+$('.icon-next').addEventListener('click', count('icon'));
+$('.mat').addEventListener('click', count('mat'));
+$('.div-btn').addEventListener('click', count('divbtn'));
+$('.save').addEventListener('click', count('save'));
+customElements.define('x-card', class extends HTMLElement {
+  constructor() { super(); const r = this.attachShadow({ mode: 'open' }); r.innerHTML = '<p>Thẻ trong Shadow DOM</p><button>Gửi</button>'; r.querySelector('button').onclick = count('shadow'); }
+});
+
+(async () => {
+  try {
+    // ---- chữ
+    ok('chữ: NFD = NFC', E.norm('Tiếp'.normalize('NFD')) === E.norm('Tiếp'));
+    ok('chữ: bỏ dấu', E.fold('Cả hai biển Đường') === 'ca hai bien duong', E.fold('Cả hai biển Đường'));
+    ok('chữ: trùng sau khi bỏ số thứ tự', E.matchScore('3-Cả hai biển.', 'cả hai biển') === 1, E.matchScore('3-Cả hai biển.', 'cả hai biển'));
+    ok('chữ: mũi tên cuối', E.matchScore('Tiếp ›', 'Tiếp') === 1);
+    ok('chữ: không khớp', E.matchScore('Quay lại', 'Tiếp') === -1);
+
+    // ---- Ant Design
+    only('f-antd');
+    let g = E.radioGroups();
+    ok('antd: 1 nhóm 3 lựa chọn', g.length === 1 && g[0].length === 3, g.map((x) => x.length));
+    ok('antd: đọc đúng chữ đáp án', g[0][2].text === '3-Cả hai biển.', g[0][2]?.text);
+    ok('antd: thứ 3', E.pickOption(g[0], 'index', '3') === g[0][2]);
+    ok('antd: thứ -1 = cuối', E.pickOption(g[0], 'index', '-1') === g[0][2]);
+    ok('antd: theo chữ', E.pickOption(g[0], 'text', 'cả hai biển') === g[0][2]);
+    ok('antd: theo chữ không dấu', E.pickOption(g[0], 'text', 'Ca hai bien') === g[0][2]);
+    ok('antd: "Biển 1" không lẫn sang "Biển 2"', E.pickOption(g[0], 'text', 'Biển 1') === g[0][0]);
+    let st = await E.selectRadio(g[0][2]);
+    ok('antd: bấm chọn được (input ẩn opacity 0)', st === 'ok' && g[0][2].el.checked && g[0][2].row.classList.contains('ant-radio-wrapper-checked'), st);
+    ok('antd: đã chọn → optChecked', E.optChecked(g[0][2]) && !E.optChecked(g[0][0]));
+    ok('antd: chọn lại báo "already"', (await E.selectRadio(g[0][2])) === 'already');
+
+    // ---- nhiều câu trên một trang
+    only('f-multi');
+    g = E.radioGroups();
+    ok('nhiều câu: tách đúng 3 nhóm', g.length === 3 && g[0].length === 3 && g[1].length === 2 && g[2].length === 2, g.map((x) => x.length));
+    ok('nhiều câu: hàng không có label lấy chữ bên cạnh', g[2][1].text === 'C2', g[2][1]?.text);
+    for (const grp of g) await E.selectRadio(E.pickOption(grp, 'index', '2'));
+    ok('nhiều câu: chọn thứ 2 ở mọi câu', g.every((grp) => grp[1].el.checked && !grp[0].el.checked));
+
+    // ---- role=radio
+    only('f-aria');
+    g = E.radioGroups();
+    ok('aria: 1 nhóm 2 lựa chọn', g.length === 1 && g[0].length === 2, g.map((x) => x.length));
+    st = await E.selectRadio(E.pickOption(g[0], 'index', '2'));
+    ok('aria: chọn được (aria-checked)', st === 'ok' && g[0][1].el.getAttribute('aria-checked') === 'true', st);
+
+    // ---- ô tròn chỉ vẽ bằng CSS
+    only('f-round');
+    g = E.radioGroups();
+    ok('CSS: tìm được nhóm ô tròn tự vẽ', g.length === 1 && g[0].length === 3, g.map((x) => x.map((o) => o.text).join('|')).join(' / '));
+    ok('CSS: bỏ qua bong bóng số câu và avatar', g.length === 1 && g[0].every((o) => /^\d-/.test(o.text)));
+    st = await E.selectRadio(E.pickOption(g[0], 'index', '3'));
+    ok('CSS: chọn được (class selected)', st === 'ok' && g[0][2].row.classList.contains('selected'), st);
+
+    // ---- nút theo chữ: mồi nhử + nút thật ở xa + chữ NFD
+    only('f-btn');
+    scrollTo(0, 0);
+    let t = E.findClickTarget({ by: 'text', value: 'Tiếp' });
+    ok('nút: tìm đúng nút thật (bỏ nút ẩn, chữ sr-only, đoạn văn, link "Tiếp tục sau")', t && t.el.classList.contains('real'), t && t.el.outerHTML.slice(0, 60));
+    await E.clickElement(t.el);
+    ok('nút: cuộn tới và bấm được nút ở xa', window.clicks.real === 1 && !window.clicks.decoy && !window.clicks.later, JSON.stringify(window.clicks));
+    const rr = t.el.getBoundingClientRect();
+    ok('nút: sau khi bấm nút nằm trong màn hình', rr.top >= 0 && rr.bottom <= innerHeight, rr.top);
+    $('.real').remove();
+    ok('nút: chế độ "chữ" không bấm nhầm khi nút thật biến mất', E.findClickTarget({ by: 'text', value: 'Tiếp' }) === null);
+    t = E.findClickTarget({ by: 'contains', value: 'Tiếp' });
+    ok('nút: chế độ "chữ chứa" ra link, không ra đoạn văn', t && t.el.classList.contains('later'), t && t.el.outerHTML.slice(0, 60));
+    scrollTo(0, 0);
+
+    // ---- nút dạng input, icon, chữ kèm icon, div cursor:pointer
+    only('f-icon');
+    t = E.findClickTarget({ by: 'text', value: 'Nộp bài' });
+    if (t) await E.clickElement(t.el);
+    ok('input submit: tìm theo value và gửi form', window.clicks.submit === 1, JSON.stringify(window.clicks));
+    t = E.findClickTarget({ by: 'text', value: 'Câu sau' });
+    if (t) await E.clickElement(t.el);
+    ok('nút icon: tìm theo aria-label', window.clicks.icon === 1);
+    t = E.findClickTarget({ by: 'text', value: 'tiep' });
+    if (t) await E.clickElement(t.el);
+    ok('nút kèm icon chữ + gõ không dấu', window.clicks.mat === 1, t && t.el.outerHTML.slice(0, 60));
+    t = E.findClickTarget({ by: 'text', value: 'Xem đáp án' });
+    ok('div cursor:pointer: leo lên phần tử bấm được', t && t.el.classList.contains('div-btn') && t.strong, t && t.el.outerHTML.slice(0, 60));
+    if (t) await E.clickElement(t.el);
+    ok('div cursor:pointer: bấm được', window.clicks.divbtn === 1);
+    t = E.findClickTarget({ by: 'css', value: '.icon-next' });
+    ok('CSS selector', t && t.el.classList.contains('icon-next'));
+
+    // ---- phần tử hiện chậm + nút bị khoá rồi mới mở
+    only('f-late');
+    const s0 = E.findClickTarget({ by: 'text', value: 'Lưu' });
+    ok('nút disabled được nhận ra', s0 && s0.disabled === true, s0 && s0.disabled);
+    setTimeout(() => { $('.save').disabled = false; }, 500);
+    setTimeout(() => { const b = document.createElement('button'); b.className = 'late'; b.textContent = 'Bắt đầu'; $('#f-late').append(b); }, 700);
+    const t0 = Date.now();
+    t = await E.waitFor(() => { const c = E.findClickTarget({ by: 'text', value: 'Lưu' }); return c && !c.disabled ? c : null; }, { timeout: 2000 });
+    ok('chờ nút hết disabled (~0,5s)', t && Date.now() - t0 >= 400, Date.now() - t0 + 'ms');
+    t = await E.waitFor(() => E.findClickTarget({ by: 'text', value: 'Bắt đầu' }), { timeout: 3000 });
+    ok('chờ phần tử hiện ra sau 0,7s', t && Date.now() - t0 >= 600, Date.now() - t0 + 'ms');
+
+    // ---- Shadow DOM
+    only('f-shadow');
+    t = E.findClickTarget({ by: 'text', value: 'Gửi' });
+    if (t) await E.clickElement(t.el);
+    ok('Shadow DOM: tìm và bấm được', window.clicks.shadow === 1, JSON.stringify(window.clicks));
+    ok('Shadow DOM: textVisible', E.textVisible('Thẻ trong Shadow DOM'));
+
+    // ---- iframe cùng origin
+    only('f-frame');
+    const fw = $('#ifr').contentWindow;
+    if (fw.document.readyState !== 'complete') await new Promise((r) => $('#ifr').addEventListener('load', r, { once: true }));
+    g = E.radioGroups();
+    ok('iframe: thấy nhóm ô tròn trong iframe', g.length === 1 && g[0].length === 2, g.map((x) => x.length));
+    st = await E.selectRadio(E.pickOption(g[0], 'text', 'Z2'));
+    ok('iframe: chọn được', st === 'ok' && g[0][1].el.checked, st);
+    t = E.findClickTarget({ by: 'text', value: 'Tiếp' });
+    if (t) await E.clickElement(t.el);
+    ok('iframe: bấm nút trong iframe', fw.n === 1, fw.n);
+    const ri = E.rectInTop(t.el), rf = $('#ifr').getBoundingClientRect();
+    ok('iframe: toạ độ khung sáng quy về cửa sổ chính', ri.left > rf.left && ri.top > rf.top, `${ri.left},${ri.top} vs ${rf.left},${rf.top}`);
+
+    // ---- bố cục giống trang Ôn luyện trong ảnh
+    only('f-lms');
+    $('.next-sec').addEventListener('click', (e) => { e.preventDefault(); count('nextSec')(); });
+    $('.lms-next').addEventListener('click', count('lmsNext'));
+    $('.end').addEventListener('click', count('end'));
+    g = E.radioGroups();
+    ok('LMS: 1 nhóm 3 đáp án', g.length === 1 && g[0].length === 3, g.map((x) => x.length));
+    ok('LMS: chữ “Biển 1.” → đáp án 1, không lẫn “Biển 2./3.”', E.pickOption(g[0], 'text', 'Biển 1.') === g[0][0] && E.pickOption(g[0], 'text', 'Biển 3') === g[0][2]);
+    st = await E.selectRadio(E.pickOption(g[0], 'text', 'Biển 1.'));
+    ok('LMS: chọn được “1-Biển 1.”', st === 'ok' && g[0][0].el.checked && !g[0][1].el.checked, st);
+    t = E.findClickTarget({ by: 'text', value: 'Tiếp' });
+    ok('LMS: “Tiếp” ra nút nền xanh, không ra “Tiếp theo”', t && t.el.classList.contains('lms-next'), t && t.el.outerHTML.slice(0, 70));
+    if (t) await E.clickElement(t.el);
+    ok('LMS: bấm đúng nút, không đụng “Tiếp theo” / “Kết thúc luyện thi”', window.clicks.lmsNext === 1 && !window.clicks.nextSec && !window.clicks.end, JSON.stringify(window.clicks));
+
+    // ---- dấu vân tay trang, chữ hiển thị
+    only('f-sig');
+    const sig1 = E.pageSignature();
+    $('.count').textContent = 'Còn 19:58';
+    ok('vân tay: đồng hồ đổi số không tính là trang đổi', E.pageSignature() === sig1);
+    $('.txt').textContent = 'Câu hỏi khác hẳn';
+    ok('vân tay: đổi nội dung thì khác', E.pageSignature() !== sig1);
+    ok('textVisible: chữ đang hiện', E.textVisible('câu hỏi khác'));
+    ok('textVisible: chữ bị ẩn thì không tính', !E.textVisible('Bí mật'));
+    ok('settle: trang yên thì trả về true', await E.settle({ quiet: 200, max: 2000 }));
+
+    // ---- 🎯 chọn phần tử → mô tả thành bước
+    only('*');
+    const span3 = [...document.querySelectorAll('#f-antd span')].find((s) => s.textContent === '3-Cả hai biển.');
+    let d = E.describePick(span3);
+    ok('pick: bấm vào chữ đáp án → ô tròn thứ 3', d.kind === 'radio' && d.index === 3, JSON.stringify({ kind: d.kind, index: d.index, text: d.text }));
+    d = E.describePick($('.icon-next'));
+    ok('pick: nút icon → bấm theo chữ aria-label', d.kind === 'click' && d.by === 'text' && d.value === 'Câu sau', JSON.stringify({ by: d.by, value: d.value }));
+    const deep = $('#f-multi .rows .row:nth-child(2) span:last-child');
+    const css = E.cssPath(deep);
+    ok('cssPath: chỉ đúng một phần tử', document.querySelectorAll(css).length === 1 && document.querySelector(css) === deep, css);
+  } catch (e) {
+    ok('không có lỗi ngoại lệ', false, e.stack);
+  }
+  window.__results = results;
+  window.__done = true;
+  document.title = 'done';
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo trắc nghiệm · thử AutoClick</title>
+<style>
+  :root { --blue:#1677ff; --line:#e3e6ea; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; color:#1f2328; background:#f3f5f8; }
+  .top { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:18px; padding:10px 24px; background:#fff; border-bottom:1px solid var(--line); }
+  .top b { flex:1; }
+  .top a { color:#777; font-size:13px; }
+  .clock { font-variant-numeric:tabular-nums; color:#c4320a; font-weight:600; }
+  .palette { display:flex; flex-wrap:wrap; gap:6px; max-width:760px; margin:14px auto 0; padding:0 20px; }
+  .bubble { width:28px; height:28px; border-radius:50%; border:1px solid #c9ced6; display:grid; place-items:center; font-size:12px; background:#fff; }
+  .bubble.done { background:#e6f4ea; border-color:#7cc08f; }
+  .bubble.cur { border-color:var(--blue); color:var(--blue); font-weight:700; }
+  main { position:relative; max-width:760px; margin:12px auto 30px; padding:0 20px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px 22px; }
+  .meta { color:#999; font-size:12px; margin-bottom:6px; }
+  .q { font-weight:600; font-size:16px; margin-bottom:12px; }
+  .signs { display:flex; gap:18px; margin:4px 0 16px; }
+  .sign { width:84px; height:84px; border-radius:50%; border:9px solid #d63030; display:grid; place-items:center; font-weight:800; font-size:22px; }
+  .hint { color:#999; font-size:13px; }
+  .nav { display:flex; margin-top:10px; }
+  /* kiểu 0: radio gốc của trình duyệt */
+  .nat { display:block; padding:5px 0; cursor:pointer; }
+  /* kiểu 1: giống Ant Design (ô input ẩn, vòng tròn vẽ bằng span) */
+  .ant-radio-group { display:flex; flex-direction:column; gap:10px; }
+  .ant-radio-wrapper { display:inline-flex; align-items:center; gap:8px; cursor:pointer; }
+  .ant-radio { position:relative; width:16px; height:16px; }
+  .ant-radio-input { position:absolute; inset:0; margin:0; opacity:0; cursor:pointer; }
+  .ant-radio-inner { display:block; width:16px; height:16px; border:1px solid #d9d9d9; border-radius:50%; background:#fff; }
+  .ant-radio-checked .ant-radio-inner { border-color:var(--blue); background:radial-gradient(var(--blue) 0 4px, #fff 4.5px); }
+  /* kiểu 2: role="radio" */
+  .aria { display:flex; flex-direction:column; gap:8px; }
+  .ar { display:flex; align-items:center; gap:8px; padding:6px 10px; border:1px solid var(--line); border-radius:8px; cursor:pointer; }
+  .ar .ring { width:16px; height:16px; border-radius:50%; border:2px solid #b5bcc6; }
+  .ar[aria-checked="true"] { border-color:var(--blue); background:#f0f6ff; }
+  .ar[aria-checked="true"] .ring { border:5px solid var(--blue); }
+  /* kiểu 3: chỉ có div + vòng tròn CSS, không có chút ngữ nghĩa "radio" nào */
+  .opts3 { display:grid; gap:8px; }
+  .o3 { display:flex; align-items:center; gap:10px; cursor:pointer; padding:3px 0; }
+  .o3 .circle { width:18px; height:18px; border-radius:50%; border:2px solid #c9ced6; position:relative; }
+  .o3.selected .circle { border-color:var(--blue); }
+  .o3.selected .circle::after { content:""; position:absolute; inset:3px; border-radius:50%; background:var(--blue); }
+  /* các kiểu nút Tiếp */
+  .ant-btn { font:inherit; padding:6px 18px; border-radius:6px; border:1px solid var(--blue); background:var(--blue); color:#fff; cursor:pointer; }
+  .ant-btn[disabled] { background:#f5f5f5; border-color:#d9d9d9; color:#bbb; cursor:not-allowed; }
+  .btn-next { padding:7px 16px; border-radius:20px; background:#13a10e; color:#fff; cursor:pointer; user-select:none; }
+  .btn-next.is-disabled { background:#cfd6cf; cursor:not-allowed; }
+  .link-next { color:var(--blue); font-weight:600; }
+  .link-next.disabled { color:#bbb; pointer-events:none; }
+  /* lớp đang tải + hộp thoại */
+  .mask { position:absolute; inset:0 20px; background:rgba(255,255,255,.72); display:grid; place-items:center; border-radius:10px; }
+  .ant-spin { color:var(--blue); font-weight:600; }
+  .modal-mask { position:fixed; inset:0; z-index:20; background:rgba(0,0,0,.45); display:grid; place-items:center; }
+  .modal { background:#fff; border-radius:10px; padding:20px 24px; width:340px; }
+  .modal h3 { margin:0 0 6px; }
+  .modal .act { display:flex; justify-content:flex-end; gap:8px; margin-top:14px; }
+  .modal button { font:inherit; padding:5px 14px; border-radius:6px; border:1px solid #d9d9d9; background:#fff; cursor:pointer; }
+  .modal button.primary { background:var(--blue); border-color:var(--blue); color:#fff; }
+  .journal { max-width:760px; margin:0 auto 60px; padding:0 20px; font-size:13px; color:#555; }
+  .journal ol { margin:6px 0; padding-left:22px; }
+  .done h2 { margin:0 0 6px; color:#1a7f37; }
+</style>
+</head>
+<body>
+  <div class="top"><b>Ôn tập lý thuyết · trang demo</b><a href="#" class="later">Tiếp tục sau</a><span class="clock">20:00</span></div>
+  <div class="palette"></div>
+  <main id="app"></main>
+  <section class="journal"><b>Nhật ký trang demo</b> — trang tự ghi lại đáp án đã được chọn:<ol id="jl"></ol></section>
+<script>
+(() => {
+  const P = new URLSearchParams(location.search);
+  const MODE = P.get('mode') === 'reload' ? 'reload' : 'spa';
+  const SEED = Number(P.get('seed')) || Math.floor(Math.random() * 1e6);
+  const rng = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const r0 = rng(SEED);
+
+  // Câu hỏi mẫu để thử thao tác, KHÔNG có đáp án đúng/sai.
+  const QS = [
+    ['Biển nào cấm ô tô rẽ trái?', ['1-Biển 1.', '2-Biển 2.', '3-Cả hai biển.']],
+    ['Biển nào là biển hiệu lệnh?', ['1-Biển 1.', '2-Biển 2.', '3-Cả hai biển.']],
+    ['Gặp biển này, người lái xe phải làm gì?', ['1-Giảm tốc độ.', '2-Dừng lại.', '3-Đi tiếp bình thường.']],
+    ['Biển nào báo hiệu đường ưu tiên?', ['1-Biển 1.', '2-Biển 2.', '3-Cả hai biển.', '4-Không biển nào.']],
+    ['Biển nào cấm dừng xe?', ['1-Biển 1.', '2-Biển 2.', '3-Cả hai biển.']],
+    ['Biển nào chỉ dẫn được quay đầu xe?', ['1-Biển 1.', '2-Biển 2.', '3-Cả hai biển.']],
+    ['Khi đến gần biển này cần chú ý điều gì?', ['1-Đường hẹp.', '2-Đường trơn.', '3-Có người đi bộ.']],
+    ['Biển nào báo nguy hiểm giao nhau?', ['1-Biển 1.', '2-Biển 2.', '3-Cả hai biển.']],
+    ['Biển nào hạn chế chiều cao xe?', ['1-Biển 1.', '2-Biển 2.', '3-Cả hai biển.']],
+    ['Biển nào cấm vượt?', ['1-Biển 1.', '2-Biển 2.', '3-Cả hai biển.', '4-Không biển nào.']],
+    ['Biển nào báo hết đoạn đường ưu tiên?', ['1-Biển 1.', '2-Biển 2.', '3-Cả hai biển.']],
+    ['Biển nào chỉ nơi đỗ xe?', ['1-Biển 1.', '2-Biển 2.', '3-Cả hai biển.']],
+  ];
+  const KIND = ['radio gốc', 'kiểu Ant Design', 'role="radio"', 'chỉ vẽ bằng CSS'];
+  const BTN = ['<button>', '<div role=button>', 'link chữ NFD'];
+
+  const store = MODE === 'reload' ? sessionStorage : null;
+  const startQ = MODE === 'reload' ? Number(P.get('q') || 0) : 0;
+  if (store && !P.has('q')) store.removeItem('demo_answers');
+  const demo = (window.__demo = { mode: MODE, seed: SEED, answers: store ? JSON.parse(store.getItem('demo_answers') || '[]') : [], exited: false, finished: false });
+  const persist = () => store && store.setItem('demo_answers', JSON.stringify(demo.answers));
+  const app = document.getElementById('app');
+  const jl = document.getElementById('jl');
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const journal = (text) => { const li = document.createElement('li'); li.textContent = text; jl.append(li); };
+  demo.answers.forEach((a) => journal(`Câu ${a.q + 1}: chọn ${a.choice + 1} (“${a.text}”) · ô ${KIND[a.kind]} · nút ${BTN[a.btn]}`));
+
+  // đồng hồ đếm ngược: chữ số đổi mỗi giây — AutoClick không được coi đây là "trang đã đổi"
+  let left = 20 * 60;
+  setInterval(() => { left--; document.querySelector('.clock').textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0'); }, 1000);
+  // link mồi "Tiếp tục sau" (thoát bài) — không được bấm nhầm
+  document.querySelector('.later').addEventListener('click', (e) => { e.preventDefault(); demo.exited = true; journal('⚠ Đã bấm nhầm “Tiếp tục sau”'); });
+
+  function palette(cur) {
+    document.querySelector('.palette').innerHTML = QS.map((_, i) =>
+      `<span class="bubble${i < cur ? ' done' : ''}${i === cur ? ' cur' : ''}">${i + 1}</span>`).join('');
+  }
+
+  function optionsHTML(kind, opts, q) {
+    if (kind === 0) return `<div class="opts">${opts.map((t, i) => `<label class="nat"><input type="radio" name="q${q}" value="${i}"> ${esc(t)}</label>`).join('')}</div>`;
+    if (kind === 1) return `<div class="ant-radio-group">${opts.map((t, i) => `<label class="ant-radio-wrapper"><span class="ant-radio"><input type="radio" class="ant-radio-input" value="${i}"><span class="ant-radio-inner"></span></span><span>${esc(t)}</span></label>`).join('')}</div>`;
+    if (kind === 2) return `<div class="aria" role="radiogroup">${opts.map((t) => `<div class="ar" role="radio" aria-checked="false" tabindex="0"><span class="ring"></span>${esc(t)}</div>`).join('')}</div>`;
+    return `<div class="opts3">${opts.map((t) => `<div class="o3"><span class="circle"></span><span>${esc(t)}</span></div>`).join('')}</div>`;
+  }
+  function nextHTML(b) {
+    if (b === 0) return '<button class="ant-btn ant-btn-primary next" disabled><span>Tiếp</span></button>';
+    if (b === 1) return '<div class="btn-next next is-disabled" role="button" tabindex="0" aria-disabled="true">Tiếp <span aria-hidden="true">›</span></div>';
+    return `<a href="#next" class="link-next next disabled">${'Tiếp'.normalize('NFD')}</a>`;
+  }
+
+  let choice = null;
+  function render(q) {
+    choice = null;
+    const r = rng(SEED * 31 + q);
+    const [title, opts] = QS[q];
+    const kind = q % 4, btn = q % 3;
+    const align = ['flex-start', 'center', 'flex-end'][Math.floor(r() * 3)];
+    const far = r() < 0.4; // nút nằm xa phía dưới, phải cuộn mới thấy
+    palette(q);
+    app.innerHTML = `
+      <div class="card">
+        <div class="meta">Câu ${q + 1}/${QS.length} · ô chọn: ${KIND[kind]} · nút: ${esc(BTN[btn])}${far ? ' · nút ở xa bên dưới' : ''}</div>
+        <div class="q">${esc(title)}</div>
+        <div class="signs"><div class="sign">1</div><div class="sign">2</div></div>
+        <button class="ghost-next" style="display:none">Tiếp</button>
+        ${optionsHTML(kind, opts, q)}
+        <p class="hint">Chọn đáp án rồi bấm Tiếp để sang câu sau.</p>
+        <div style="height:${far ? 1300 + Math.floor(r() * 500) : Math.floor(r() * 140)}px"></div>
+        <div class="nav" style="justify-content:${align}">${nextHTML(btn)}</div>
+      </div>`;
+    scrollTo(0, 0);
+    const next = app.querySelector('.next');
+    const enable = () => {
+      if (btn === 0) next.disabled = false;
+      else { next.classList.remove('is-disabled', 'disabled'); next.removeAttribute('aria-disabled'); }
+    };
+    const choose = (i) => { choice = i; enable(); };
+    if (kind === 0) app.querySelectorAll('input[type=radio]').forEach((inp, i) => inp.addEventListener('change', () => choose(i)));
+    if (kind === 1) {
+      const inputs = [...app.querySelectorAll('.ant-radio-input')];
+      inputs.forEach((inp, i) => inp.addEventListener('change', () => {
+        inputs.forEach((o, j) => { o.checked = j === i; o.closest('label').classList.toggle('ant-radio-wrapper-checked', j === i); o.parentElement.classList.toggle('ant-radio-checked', j === i); });
+        choose(i);
+      }));
+    }
+    if (kind === 2) {
+      const items = [...app.querySelectorAll('[role=radio]')];
+      items.forEach((el, i) => el.addEventListener('click', () => { items.forEach((o, j) => o.setAttribute('aria-checked', String(j === i))); choose(i); }));
+    }
+    if (kind === 3) {
+      const items = [...app.querySelectorAll('.o3')];
+      items.forEach((el, i) => el.addEventListener('click', () => { items.forEach((o, j) => o.classList.toggle('selected', j === i)); choose(i); }));
+    }
+    next.addEventListener('click', (e) => {
+      e.preventDefault();
+      const off = btn === 0 ? next.disabled : next.classList.contains('is-disabled') || next.classList.contains('disabled');
+      if (choice == null || off) return;
+      const a = { q, choice, text: opts[choice], kind, btn };
+      demo.answers.push(a);
+      persist();
+      journal(`Câu ${q + 1}: chọn ${choice + 1} (“${a.text}”) · ô ${KIND[kind]} · nút ${BTN[btn]}`);
+      if (q === 3) return showModal(q);
+      go(q + 1);
+    });
+  }
+
+  // Sau câu 4 hiện hộp thoại hỏi có sang phần 2 không (lúc có lúc không → dùng bước "không thấy thì bỏ qua")
+  function showModal(q) {
+    const m = document.createElement('div');
+    m.className = 'modal-mask';
+    m.innerHTML = '<div class="modal" role="dialog" aria-modal="true"><h3>Hết phần 1</h3><p>Chuyển sang phần 2?</p><div class="act"><button class="cancel">Huỷ</button><button class="primary ok">Đồng ý</button></div></div>';
+    document.body.append(m);
+    m.querySelector('.cancel').onclick = () => m.remove();
+    m.querySelector('.ok').onclick = () => { m.remove(); go(q + 1); };
+  }
+
+  function go(q) {
+    if (MODE === 'reload') { location.href = `?mode=reload&seed=${SEED}&q=${q}`; return; }
+    const mask = document.createElement('div');
+    mask.className = 'mask';
+    mask.innerHTML = '<div class="ant-spin ant-spin-spinning">Đang tải câu hỏi…</div>';
+    app.append(mask);
+    setTimeout(() => (q >= QS.length ? finish() : render(q)), 300 + Math.floor(r0() * 500));
+  }
+
+  function finish() {
+    palette(QS.length);
+    demo.finished = true;
+    app.innerHTML = `<div class="card done"><h2>Hoàn thành!</h2><p>Bạn đã trả lời ${demo.answers.length}/${QS.length} câu.</p><button class="ant-btn again">Làm lại</button></div>`;
+    app.querySelector('.again').onclick = () => { location.href = MODE === 'reload' ? `?mode=reload&seed=${SEED}` : location.pathname + location.search; };
+  }
+
+  if (startQ >= QS.length) finish();
+  else render(startQ);
+})();
+</script>
+</body>
+</html>
